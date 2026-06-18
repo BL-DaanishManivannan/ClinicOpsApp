@@ -1,14 +1,16 @@
 package com.clinicops.menu;
 
+import com.clinicops.model.Doctor;
 import com.clinicops.util.ScannerHelper;
 import java.util.ArrayList;
 
 public class AdminMenu {
-    // Parallel ArrayLists for UC2 storing doctor info
-    private static final ArrayList<String> doctorNames = new ArrayList<>();
-    private static final ArrayList<String> doctorSpecializations = new ArrayList<>();
-    private static final ArrayList<Integer> doctorExperiences = new ArrayList<>();
-    private static final ArrayList<String> doctorShifts = new ArrayList<>();
+    // List of Doctor entities
+    private static final ArrayList<Doctor> doctors = new ArrayList<>();
+
+    public static ArrayList<Doctor> getDoctors() {
+        return doctors;
+    }
 
     public static void showMenu() {
         boolean inMenu = true;
@@ -49,23 +51,20 @@ public class AdminMenu {
         int experience = ScannerHelper.readInt("Enter Experience (in years): ", 0, 100);
         String shift = ScannerHelper.readString("Enter Shift: ");
 
-        doctorNames.add(name);
-        doctorSpecializations.add(specialization);
-        doctorExperiences.add(experience);
-        doctorShifts.add(shift);
+        Doctor doctor = new Doctor(name, specialization, experience, shift);
+        doctors.add(doctor);
 
-        System.out.println("Doctor registered successfully!");
+        System.out.println("Doctor registered successfully! ID Assigned: " + doctor.getId());
     }
 
     private static void displayDoctors() {
         System.out.println("\n--- Registered Doctors List ---");
-        if (doctorNames.isEmpty()) {
+        if (doctors.isEmpty()) {
             System.out.println("No doctors registered yet.");
             return;
         }
-        for (int i = 0; i < doctorNames.size(); i++) {
-            System.out.printf("Doctor #%d | Name: %s | Specialization: %s | Experience: %d years | Shift: %s\n",
-                    (i + 1), doctorNames.get(i), doctorSpecializations.get(i), doctorExperiences.get(i), doctorShifts.get(i));
+        for (Doctor doctor : doctors) {
+            System.out.println(doctor);
         }
     }
 }

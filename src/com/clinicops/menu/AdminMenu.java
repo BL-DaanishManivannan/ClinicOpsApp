@@ -1,11 +1,12 @@
 package com.clinicops.menu;
 
 import com.clinicops.model.Doctor;
+import com.clinicops.model.Shift;
+import com.clinicops.model.Specialization;
 import com.clinicops.util.ScannerHelper;
 import java.util.ArrayList;
 
 public class AdminMenu {
-    // List of Doctor entities
     private static final ArrayList<Doctor> doctors = new ArrayList<>();
 
     public static ArrayList<Doctor> getDoctors() {
@@ -47,9 +48,9 @@ public class AdminMenu {
     private static void registerDoctor() {
         System.out.println("\n--- Doctor Registration ---");
         String name = ScannerHelper.readString("Enter Doctor Name: ");
-        String specialization = ScannerHelper.readString("Enter Specialization: ");
+        Specialization specialization = ScannerHelper.readEnum("Select Specialization: ", Specialization.class);
         int experience = ScannerHelper.readInt("Enter Experience (in years): ", 0, 100);
-        String shift = ScannerHelper.readString("Enter Shift: ");
+        Shift shift = ScannerHelper.readEnum("Select Shift: ", Shift.class);
 
         Doctor doctor = new Doctor(name, specialization, experience, shift);
         doctors.add(doctor);

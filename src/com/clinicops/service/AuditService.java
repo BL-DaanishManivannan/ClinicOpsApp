@@ -8,6 +8,11 @@ import java.util.List;
 public class AuditService {
     private static final List<AuditLog> logs = new ArrayList<>();
 
+    public static void loadLogs(List<AuditLog> loaded) {
+        logs.clear();
+        logs.addAll(loaded);
+    }
+
     public static void logAction(String actor, String action, String details) {
         AuditLog log = new AuditLog(actor, action, details);
         logs.add(log);

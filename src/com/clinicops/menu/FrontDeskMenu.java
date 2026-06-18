@@ -5,6 +5,7 @@ import com.clinicops.model.Doctor;
 import com.clinicops.model.Patient;
 import com.clinicops.model.Slot;
 import com.clinicops.model.Specialization;
+import com.clinicops.service.AuditService;
 import com.clinicops.util.ScannerHelper;
 
 import java.time.LocalDate;
@@ -50,6 +51,7 @@ public class FrontDeskMenu {
                     break;
                 case 5:
                     System.out.println("Logging out from Front Desk Executive...");
+                    AuditService.logAction("FrontDesk", "Logout", "Front Desk logged out");
                     inMenu = false;
                     break;
             }
@@ -67,6 +69,7 @@ public class FrontDeskMenu {
         patients.add(patient);
 
         System.out.println("Patient registered successfully! ID Assigned: " + patient.getId());
+        AuditService.logAction("FrontDesk", "Patient Registration", "Registered patient: " + patient.getId() + " (" + name + ")");
     }
 
     private static void displayPatients() {
@@ -173,5 +176,6 @@ public class FrontDeskMenu {
         appointments.add(appointment);
         
         System.out.println("Appointment booked successfully! Appointment ID: " + appointment.getId() + " at " + selectedSlot.toString());
+        AuditService.logAction("FrontDesk", "Appointment Booking", "Booked appointment " + appointment.getId() + " for Patient " + patientId + " with Doctor " + doctorId);
     }
 }

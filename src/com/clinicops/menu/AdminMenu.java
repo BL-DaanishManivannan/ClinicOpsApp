@@ -3,6 +3,7 @@ package com.clinicops.menu;
 import com.clinicops.model.Doctor;
 import com.clinicops.model.Shift;
 import com.clinicops.model.Specialization;
+import com.clinicops.service.AuditService;
 import com.clinicops.util.FileHandler;
 import com.clinicops.util.ScannerHelper;
 
@@ -35,13 +36,14 @@ public class AdminMenu {
                     bulkImportDoctors();
                     break;
                 case 3:
-                    System.out.println("Audit Logs option selected (Placeholder).");
+                    AuditService.displayLogs();
                     break;
                 case 4:
                     displayDoctors();
                     break;
                 case 5:
                     System.out.println("Logging out from Admin...");
+                    AuditService.logAction("Admin", "Logout", "Admin logged out");
                     inMenu = false;
                     break;
             }
@@ -59,6 +61,7 @@ public class AdminMenu {
         doctors.add(doctor);
 
         System.out.println("Doctor registered successfully! ID Assigned: " + doctor.getId());
+        AuditService.logAction("Admin", "Doctor Entry", "Registered doctor: " + doctor.getId() + " (" + name + ")");
     }
 
     private static void bulkImportDoctors() {
@@ -69,6 +72,7 @@ public class AdminMenu {
         if (!imported.isEmpty()) {
             doctors.addAll(imported);
             System.out.println(imported.size() + " doctors imported successfully!");
+            AuditService.logAction("Admin", "Bulk Entry", "Imported " + imported.size() + " doctors from " + filePath);
         } else {
             System.out.println("No valid doctors were imported. Please check the file and format.");
         }

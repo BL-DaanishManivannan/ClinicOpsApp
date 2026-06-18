@@ -8,12 +8,15 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class FileHandler {
 
     public static List<Doctor> importDoctorsFromCSV(String filePath) {
         List<Doctor> importedDoctors = new ArrayList<>();
+        Set<String> uniqueKeys = new HashSet<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;
@@ -21,7 +24,6 @@ public class FileHandler {
             
             while ((line = br.readLine()) != null) {
                 if (firstLine) {
-                    // Skip header row: Name,Specialization,Experience,Shift
                     firstLine = false;
                     continue;
                 }
@@ -35,17 +37,25 @@ public class FileHandler {
                         Shift shift = Shift.valueOf(values[3].trim().toUpperCase());
 
                         if (name.isEmpty() || experience < 0) {
-                            System.out.println("Invalid row (empty name or negative experience): " + line);
+                            System.out.println("Skipping invalid row (empty name or negative experience): " + line);
                             continue;
                         }
 
+                        // UC6 Duplicate Detection: Doctor Name + Experience + Specialization
+                        String duplicateKey = name.toLowerCase() + "_" + experience + "_" + specialization.name();
+                        if (uniqueKeys.contains(duplicateKey)) {
+                            System.out.println("Skipping duplicate record: " + line);
+                            continue;
+                        }
+
+                        uniqueKeys.add(duplicateKey);
                         Doctor doctor = new Doctor(name, specialization, experience, shift);
                         importedDoctors.add(doctor);
                     } catch (IllegalArgumentException e) {
-                        System.out.println("Invalid data in row (enum/number format error): " + line);
+                        System.out.println("Skipping invalid data in row (enum/number format error): " + line);
                     }
                 } else {
-                    System.out.println("Invalid row format: " + line);
+                    System.out.println("Skipping invalid row format: " + line);
                 }
             }
         } catch (IOException e) {

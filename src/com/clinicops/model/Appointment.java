@@ -9,19 +9,22 @@ public class Appointment {
     private final String patientId;
     private final String doctorId;
     private final LocalDate appointmentDate;
+    private final Slot slot;
 
-    public Appointment(String patientId, String doctorId, LocalDate appointmentDate) {
+    public Appointment(String patientId, String doctorId, LocalDate appointmentDate, Slot slot) {
         this.id = generateId();
         this.patientId = patientId;
         this.doctorId = doctorId;
         this.appointmentDate = appointmentDate;
+        this.slot = slot;
     }
 
-    public Appointment(String id, String patientId, String doctorId, LocalDate appointmentDate) {
+    public Appointment(String id, String patientId, String doctorId, LocalDate appointmentDate, Slot slot) {
         this.id = id;
         this.patientId = patientId;
         this.doctorId = doctorId;
         this.appointmentDate = appointmentDate;
+        this.slot = slot;
     }
 
     private static synchronized String generateId() {
@@ -50,6 +53,10 @@ public class Appointment {
         return appointmentDate;
     }
 
+    public Slot getSlot() {
+        return slot;
+    }
+
     @Override
     public String toString() {
         return "Appointment{" +
@@ -57,6 +64,7 @@ public class Appointment {
                 ", patientId='" + patientId + '\'' +
                 ", doctorId='" + doctorId + '\'' +
                 ", appointmentDate=" + appointmentDate +
+                ", slot=" + slot +
                 '}';
     }
 }

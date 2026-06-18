@@ -5,11 +5,11 @@ public class Doctor {
 
     private final String id;
     private String name;
-    private String specialization;
+    private Specialization specialization;
     private int experience;
-    private String shift;
+    private Shift shift;
 
-    public Doctor(String name, String specialization, int experience, String shift) {
+    public Doctor(String name, Specialization specialization, int experience, Shift shift) {
         this.id = generateId();
         this.name = name;
         this.specialization = specialization;
@@ -17,8 +17,7 @@ public class Doctor {
         this.shift = shift;
     }
 
-    // Constructor with explicit ID (useful for imports/persistence later)
-    public Doctor(String id, String name, String specialization, int experience, String shift) {
+    public Doctor(String id, String name, Specialization specialization, int experience, Shift shift) {
         this.id = id;
         this.name = name;
         this.specialization = specialization;
@@ -48,11 +47,11 @@ public class Doctor {
         this.name = name;
     }
 
-    public String getSpecialization() {
+    public Specialization getSpecialization() {
         return specialization;
     }
 
-    public void setSpecialization(String specialization) {
+    public void setSpecialization(Specialization specialization) {
         this.specialization = specialization;
     }
 
@@ -64,11 +63,11 @@ public class Doctor {
         this.experience = experience;
     }
 
-    public String getShift() {
+    public Shift getShift() {
         return shift;
     }
 
-    public void setShift(String shift) {
+    public void setShift(Shift shift) {
         this.shift = shift;
     }
 
@@ -77,9 +76,9 @@ public class Doctor {
         return "Doctor{" +
                 "id='" + id + '\'' +
                 ", name='" + name + '\'' +
-                ", specialization='" + specialization + '\'' +
+                ", specialization=" + specialization +
                 ", experience=" + experience +
-                ", shift='" + shift + '\'' +
+                ", shift=" + shift +
                 '}';
     }
 }

@@ -43,4 +43,14 @@ public class ScannerHelper {
         int selection = readInt("Select an option: ", 1, constants.length);
         return constants[selection - 1];
     }
+
+    public static String readIndianMobileNumber(String prompt) {
+        while (true) {
+            String input = readString(prompt);
+            if (input.matches("^[6-9]\\d{9}$")) {
+                return input;
+            }
+            System.out.println("Invalid mobile number! Must be a 10-digit Indian mobile number starting with 6-9.");
+        }
+    }
 }

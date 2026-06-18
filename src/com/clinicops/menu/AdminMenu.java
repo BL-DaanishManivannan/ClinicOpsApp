@@ -3,8 +3,11 @@ package com.clinicops.menu;
 import com.clinicops.model.Doctor;
 import com.clinicops.model.Shift;
 import com.clinicops.model.Specialization;
+import com.clinicops.util.FileHandler;
 import com.clinicops.util.ScannerHelper;
+
 import java.util.ArrayList;
+import java.util.List;
 
 public class AdminMenu {
     private static final ArrayList<Doctor> doctors = new ArrayList<>();
@@ -29,7 +32,7 @@ public class AdminMenu {
                     registerDoctor();
                     break;
                 case 2:
-                    System.out.println("Bulk Entry option selected (Placeholder).");
+                    bulkImportDoctors();
                     break;
                 case 3:
                     System.out.println("Audit Logs option selected (Placeholder).");
@@ -56,6 +59,19 @@ public class AdminMenu {
         doctors.add(doctor);
 
         System.out.println("Doctor registered successfully! ID Assigned: " + doctor.getId());
+    }
+
+    private static void bulkImportDoctors() {
+        System.out.println("\n--- Bulk Doctor Import ---");
+        String filePath = ScannerHelper.readString("Enter CSV file path (e.g., doctors.csv): ");
+        List<Doctor> imported = FileHandler.importDoctorsFromCSV(filePath);
+        
+        if (!imported.isEmpty()) {
+            doctors.addAll(imported);
+            System.out.println(imported.size() + " doctors imported successfully!");
+        } else {
+            System.out.println("No valid doctors were imported. Please check the file and format.");
+        }
     }
 
     private static void displayDoctors() {

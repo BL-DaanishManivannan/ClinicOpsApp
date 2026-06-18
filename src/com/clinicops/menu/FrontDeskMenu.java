@@ -43,9 +43,10 @@ public class FrontDeskMenu {
             System.out.println("2. Book Appointment");
             System.out.println("3. Display Patients");
             System.out.println("4. Search Doctors");
-            System.out.println("5. Logout");
+            System.out.println("5. Patient Appointment History");
+            System.out.println("6. Logout");
             
-            int choice = ScannerHelper.readInt("Select an option: ", 1, 5);
+            int choice = ScannerHelper.readInt("Select an option: ", 1, 6);
             switch (choice) {
                 case 1:
                     registerPatient();
@@ -60,6 +61,9 @@ public class FrontDeskMenu {
                     searchDoctors();
                     break;
                 case 5:
+                    patientAppointmentHistory();
+                    break;
+                case 6:
                     System.out.println("Logging out from Front Desk Executive...");
                     AuditService.logAction("FrontDesk", "Logout", "Front Desk logged out");
                     inMenu = false;
@@ -187,5 +191,39 @@ public class FrontDeskMenu {
         
         System.out.println("Appointment booked successfully! Appointment ID: " + appointment.getId() + " at " + selectedSlot.toString());
         AuditService.logAction("FrontDesk", "Appointment Booking", "Booked appointment " + appointment.getId() + " for Patient " + patientId + " with Doctor " + doctorId);
+    }
+
+    private static void patientAppointmentHistory() {
+        System.out.println("\n--- Patient Appointment History ---");
+        if (patients.isEmpty()) {
+            System.out.println("No registered patients found.");
+            return;
+        }
+
+        displayPatients();
+        String patientId = ScannerHelper.readString("Enter Patient ID to view history: ");
+        Patient selectedPatient = patients.stream()
+                .filter(p -> p.getId().equalsIgnoreCase(patientId))
+                .findFirst()
+                .orElse(null);
+
+        if (selectedPatient == null) {
+            System.out.println("Error: Patient ID not found.");
+            return;
+        }
+
+        List<Appointment> patAppointments = appointments.stream()
+                .filter(a -> a.getPatientId().equalsIgnoreCase(selectedPatient.getId()))
+                .collect(Collectors.toList());
+
+        System.out.println("\nAppointment History for Patient " + selectedPatient.getName() + ":");
+        if (patAppointments.isEmpty()) {
+            System.out.println("No appointments booked for this patient.");
+        } else {
+            for (Appointment a : patAppointments) {
+                System.out.println(a);
+            }
+        }
+        AuditService.logAction("FrontDesk", "View Report", "Viewed appointment history for patient " + selectedPatient.getId());
     }
 }

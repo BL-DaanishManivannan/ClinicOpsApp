@@ -3,11 +3,18 @@ package com.clinicops.app;
 import com.clinicops.menu.AdminMenu;
 import com.clinicops.menu.FrontDeskMenu;
 import com.clinicops.service.AuditService;
+import com.clinicops.util.FileHandler;
 import com.clinicops.util.ScannerHelper;
 
 public class ClinicApp {
 
     public static void main(String[] args) {
+        // UC12: Load persistence state
+        AdminMenu.loadDoctors(FileHandler.loadDoctors());
+        FrontDeskMenu.loadPatients(FileHandler.loadPatients());
+        FrontDeskMenu.loadAppointments(FileHandler.loadAppointments());
+        AuditService.loadLogs(FileHandler.loadAuditLogs());
+
         System.out.println("Welcome to ClinicOps - Clinic Management System");
         AuditService.logAction("System", "System Start", "ClinicOps application started");
 
@@ -31,8 +38,17 @@ public class ClinicApp {
                     FrontDeskMenu.showMenu();
                     break;
                 case 3:
-                    System.out.println("Exiting ClinicOps. Goodbye!");
+                    System.out.println("Exiting ClinicOps. Saving data...");
                     AuditService.logAction("System", "System Exit", "ClinicOps application terminated");
+                    
+                    // UC12: Save persistence state before exit
+                    FileHandler.saveState(
+                        AdminMenu.getDoctors(),
+                        FrontDeskMenu.getPatients(),
+                        FrontDeskMenu.getAppointments(),
+                        AuditService.getLogs()
+                    );
+                    System.out.println("Data saved successfully. Goodbye!");
                     isRunning = false;
                     break;
             }

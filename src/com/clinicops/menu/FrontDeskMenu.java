@@ -17,6 +17,16 @@ public class FrontDeskMenu {
     private static final ArrayList<Patient> patients = new ArrayList<>();
     private static final ArrayList<Appointment> appointments = new ArrayList<>();
 
+    public static void loadPatients(List<Patient> loaded) {
+        patients.clear();
+        patients.addAll(loaded);
+    }
+
+    public static void loadAppointments(List<Appointment> loaded) {
+        appointments.clear();
+        appointments.addAll(loaded);
+    }
+
     public static ArrayList<Patient> getPatients() {
         return patients;
     }

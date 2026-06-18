@@ -1,9 +1,13 @@
 package com.clinicops.menu;
 
+import com.clinicops.model.Doctor;
 import com.clinicops.model.Patient;
+import com.clinicops.model.Specialization;
 import com.clinicops.util.ScannerHelper;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class FrontDeskMenu {
     private static final ArrayList<Patient> patients = new ArrayList<>();
@@ -19,9 +23,10 @@ public class FrontDeskMenu {
             System.out.println("1. Register Patient");
             System.out.println("2. Book Appointment");
             System.out.println("3. Display Patients");
-            System.out.println("4. Logout");
+            System.out.println("4. Search Doctors");
+            System.out.println("5. Logout");
             
-            int choice = ScannerHelper.readInt("Select an option: ", 1, 4);
+            int choice = ScannerHelper.readInt("Select an option: ", 1, 5);
             switch (choice) {
                 case 1:
                     registerPatient();
@@ -33,6 +38,9 @@ public class FrontDeskMenu {
                     displayPatients();
                     break;
                 case 4:
+                    searchDoctors();
+                    break;
+                case 5:
                     System.out.println("Logging out from Front Desk Executive...");
                     inMenu = false;
                     break;
@@ -61,6 +69,25 @@ public class FrontDeskMenu {
         }
         for (Patient patient : patients) {
             System.out.println(patient);
+        }
+    }
+
+    private static void searchDoctors() {
+        System.out.println("\n--- Search Doctors ---");
+        Specialization targetSpec = ScannerHelper.readEnum("Select Specialization to search: ", Specialization.class);
+        
+        List<Doctor> allDoctors = AdminMenu.getDoctors();
+        List<Doctor> matched = allDoctors.stream()
+                .filter(d -> d.getSpecialization() == targetSpec)
+                .collect(Collectors.toList());
+                
+        System.out.println("\nSearch Results for " + targetSpec.name() + ":");
+        if (matched.isEmpty()) {
+            System.out.println("No doctors found with this specialization.");
+        } else {
+            for (Doctor d : matched) {
+                System.out.println(d);
+            }
         }
     }
 }

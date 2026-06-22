@@ -1,5 +1,6 @@
 package com.clinicops.menu;
 
+import com.clinicops.model.Appointment;
 import com.clinicops.model.Doctor;
 import com.clinicops.model.Shift;
 import com.clinicops.model.Specialization;
@@ -9,6 +10,7 @@ import com.clinicops.util.ScannerHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class AdminMenu {
     private static final ArrayList<Doctor> doctors = new ArrayList<>();
@@ -28,11 +30,12 @@ public class AdminMenu {
             System.out.println("\n--- Admin Menu ---");
             System.out.println("1. Doctor Entry");
             System.out.println("2. Bulk Entry");
-            System.out.println("3. Audit Logs");
-            System.out.println("4. Display Doctors");
-            System.out.println("5. Logout");
+            System.out.println("3. Display Doctors");
+            System.out.println("4. Audit Logs");
+            System.out.println("5. Doctor Schedule Report");
+            System.out.println("6. Logout");
             
-            int choice = ScannerHelper.readInt("Select an option: ", 1, 5);
+            int choice = ScannerHelper.readInt("Select an option: ", 1, 6);
             switch (choice) {
                 case 1:
                     registerDoctor();
@@ -41,12 +44,15 @@ public class AdminMenu {
                     bulkImportDoctors();
                     break;
                 case 3:
-                    AuditService.displayLogs();
-                    break;
-                case 4:
                     displayDoctors();
                     break;
+                case 4:
+                    AuditService.displayLogs();
+                    break;
                 case 5:
+                    doctorScheduleReport();
+                    break;
+                case 6:
                     System.out.println("Logging out from Admin...");
                     AuditService.logAction("Admin", "Logout", "Admin logged out");
                     inMenu = false;
@@ -92,5 +98,39 @@ public class AdminMenu {
         for (Doctor doctor : doctors) {
             System.out.println(doctor);
         }
+    }
+
+    private static void doctorScheduleReport() {
+        System.out.println("\n--- Doctor Schedule Report ---");
+        if (doctors.isEmpty()) {
+            System.out.println("No registered doctors found.");
+            return;
+        }
+
+        displayDoctors();
+        String doctorId = ScannerHelper.readString("Enter Doctor ID to view schedule: ");
+        Doctor selectedDoctor = doctors.stream()
+                .filter(d -> d.getId().equalsIgnoreCase(doctorId))
+                .findFirst()
+                .orElse(null);
+
+        if (selectedDoctor == null) {
+            System.out.println("Error: Doctor ID not found.");
+            return;
+        }
+
+        List<Appointment> docAppointments = FrontDeskMenu.getAppointments().stream()
+                .filter(a -> a.getDoctorId().equalsIgnoreCase(selectedDoctor.getId()))
+                .collect(Collectors.toList());
+
+        System.out.println("\nSchedule for Doctor " + selectedDoctor.getName() + " (" + selectedDoctor.getSpecialization() + "):");
+        if (docAppointments.isEmpty()) {
+            System.out.println("No appointments booked for this doctor.");
+        } else {
+            for (Appointment a : docAppointments) {
+                System.out.println(a);
+            }
+        }
+        AuditService.logAction("Admin", "View Report", "Viewed schedule for doctor " + selectedDoctor.getId());
     }
 }

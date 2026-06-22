@@ -33,4 +33,14 @@ public class ScannerHelper {
             }
         }
     }
+
+    public static <T extends Enum<T>> T readEnum(String prompt, Class<T> enumClass) {
+        T[] constants = enumClass.getEnumConstants();
+        System.out.println(prompt);
+        for (int i = 0; i < constants.length; i++) {
+            System.out.println((i + 1) + ". " + constants[i].name());
+        }
+        int selection = readInt("Select an option: ", 1, constants.length);
+        return constants[selection - 1];
+    }
 }

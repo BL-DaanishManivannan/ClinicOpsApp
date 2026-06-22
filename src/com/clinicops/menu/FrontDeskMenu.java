@@ -1,19 +1,26 @@
 package com.clinicops.menu;
 
+import com.clinicops.model.Appointment;
 import com.clinicops.model.Doctor;
 import com.clinicops.model.Patient;
 import com.clinicops.model.Specialization;
 import com.clinicops.util.ScannerHelper;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class FrontDeskMenu {
     private static final ArrayList<Patient> patients = new ArrayList<>();
+    private static final ArrayList<Appointment> appointments = new ArrayList<>();
 
     public static ArrayList<Patient> getPatients() {
         return patients;
+    }
+
+    public static ArrayList<Appointment> getAppointments() {
+        return appointments;
     }
 
     public static void showMenu() {
@@ -32,7 +39,7 @@ public class FrontDeskMenu {
                     registerPatient();
                     break;
                 case 2:
-                    System.out.println("Book Appointment option selected (Placeholder).");
+                    bookAppointment();
                     break;
                 case 3:
                     displayPatients();
@@ -89,5 +96,49 @@ public class FrontDeskMenu {
                 System.out.println(d);
             }
         }
+    }
+
+    private static void bookAppointment() {
+        System.out.println("\n--- Book Appointment ---");
+        
+        if (patients.isEmpty()) {
+            System.out.println("No registered patients found. Please register a patient first.");
+            return;
+        }
+        
+        if (AdminMenu.getDoctors().isEmpty()) {
+            System.out.println("No registered doctors found. Cannot book appointment.");
+            return;
+        }
+
+        // Display and select Patient
+        displayPatients();
+        String patientId = ScannerHelper.readString("Enter Patient ID to book for: ");
+        boolean patientExists = patients.stream().anyMatch(p -> p.getId().equalsIgnoreCase(patientId));
+        if (!patientExists) {
+            System.out.println("Error: Patient ID not found.");
+            return;
+        }
+
+        // Display and select Doctor
+        System.out.println("\n--- Available Doctors ---");
+        for (Doctor d : AdminMenu.getDoctors()) {
+            System.out.println(d);
+        }
+        String doctorId = ScannerHelper.readString("Enter Doctor ID to book with: ");
+        boolean doctorExists = AdminMenu.getDoctors().stream().anyMatch(d -> d.getId().equalsIgnoreCase(doctorId));
+        if (!doctorExists) {
+            System.out.println("Error: Doctor ID not found.");
+            return;
+        }
+
+        // Read Date
+        LocalDate appointmentDate = ScannerHelper.readDate("Enter Appointment Date");
+
+        // Book Appointment
+        Appointment appointment = new Appointment(patientId.toUpperCase(), doctorId.toUpperCase(), appointmentDate);
+        appointments.add(appointment);
+        
+        System.out.println("Appointment booked successfully! Appointment ID: " + appointment.getId());
     }
 }

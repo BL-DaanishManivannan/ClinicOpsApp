@@ -1,5 +1,8 @@
 package com.clinicops.util;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class ScannerHelper {
@@ -51,6 +54,18 @@ public class ScannerHelper {
                 return input;
             }
             System.out.println("Invalid mobile number! Must be a 10-digit Indian mobile number starting with 6-9.");
+        }
+    }
+
+    public static LocalDate readDate(String prompt) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        while (true) {
+            String input = readString(prompt + " (YYYY-MM-DD): ");
+            try {
+                return LocalDate.parse(input, formatter);
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid date format. Please use YYYY-MM-DD.");
+            }
         }
     }
 }

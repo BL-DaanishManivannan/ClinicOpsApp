@@ -3,6 +3,7 @@ package com.clinicops.menu;
 import com.clinicops.model.Appointment;
 import com.clinicops.model.Doctor;
 import com.clinicops.model.Patient;
+import com.clinicops.model.Slot;
 import com.clinicops.model.Specialization;
 import com.clinicops.util.ScannerHelper;
 
@@ -126,8 +127,12 @@ public class FrontDeskMenu {
             System.out.println(d);
         }
         String doctorId = ScannerHelper.readString("Enter Doctor ID to book with: ");
-        boolean doctorExists = AdminMenu.getDoctors().stream().anyMatch(d -> d.getId().equalsIgnoreCase(doctorId));
-        if (!doctorExists) {
+        Doctor selectedDoctor = AdminMenu.getDoctors().stream()
+                .filter(d -> d.getId().equalsIgnoreCase(doctorId))
+                .findFirst()
+                .orElse(null);
+
+        if (selectedDoctor == null) {
             System.out.println("Error: Doctor ID not found.");
             return;
         }
@@ -135,10 +140,38 @@ public class FrontDeskMenu {
         // Read Date
         LocalDate appointmentDate = ScannerHelper.readDate("Enter Appointment Date");
 
+        // Slot Management
+        List<Slot> dailySlots = selectedDoctor.getDailySlots();
+        List<Slot> availableSlots = new ArrayList<>();
+        
+        for (Slot slot : dailySlots) {
+            boolean isBooked = appointments.stream().anyMatch(a -> 
+                a.getDoctorId().equalsIgnoreCase(selectedDoctor.getId()) &&
+                a.getAppointmentDate().equals(appointmentDate) &&
+                a.getSlot().equals(slot)
+            );
+            if (!isBooked) {
+                availableSlots.add(slot);
+            }
+        }
+
+        if (availableSlots.isEmpty()) {
+            System.out.println("No available slots for Doctor " + selectedDoctor.getName() + " on " + appointmentDate);
+            return;
+        }
+
+        System.out.println("\n--- Available Slots ---");
+        for (int i = 0; i < availableSlots.size(); i++) {
+            System.out.println((i + 1) + ". " + availableSlots.get(i).toString());
+        }
+
+        int slotChoice = ScannerHelper.readInt("Select a slot: ", 1, availableSlots.size());
+        Slot selectedSlot = availableSlots.get(slotChoice - 1);
+
         // Book Appointment
-        Appointment appointment = new Appointment(patientId.toUpperCase(), doctorId.toUpperCase(), appointmentDate);
+        Appointment appointment = new Appointment(patientId.toUpperCase(), selectedDoctor.getId(), appointmentDate, selectedSlot);
         appointments.add(appointment);
         
-        System.out.println("Appointment booked successfully! Appointment ID: " + appointment.getId());
+        System.out.println("Appointment booked successfully! Appointment ID: " + appointment.getId() + " at " + selectedSlot.toString());
     }
 }

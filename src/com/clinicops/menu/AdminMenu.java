@@ -13,6 +13,11 @@ import java.util.List;
 public class AdminMenu {
     private static final ArrayList<Doctor> doctors = new ArrayList<>();
 
+    public static void loadDoctors(List<Doctor> loaded) {
+        doctors.clear();
+        doctors.addAll(loaded);
+    }
+
     public static ArrayList<Doctor> getDoctors() {
         return doctors;
     }
